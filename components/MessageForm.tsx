@@ -206,7 +206,10 @@ export default function MessageForm({
   
   const cancelRecording = () => {
     if (mediaRecorderRef.current && isRecording) {
+      const tracks = mediaRecorderRef.current.stream.getTracks();
+      mediaRecorderRef.current.onstop = null;
       mediaRecorderRef.current.stop();
+      tracks.forEach(track => track.stop());
       setIsRecording(false);
     }
     if (recordingIntervalRef.current) {
@@ -248,7 +251,7 @@ export default function MessageForm({
   };
   
   return (
-    <div key={chatId} className="border-t border-white/[0.08] bg-[#0a0a0c] p-4">
+    <div key={chatId} className="border-t border-white/[0.04] bg-[#0a0a0c]/95 backdrop-blur-xl px-6 py-4 z-20">
       {/* Media Preview */}
       {mediaPreview && (
         <div className="mb-3 relative inline-block max-h-32">
@@ -314,60 +317,60 @@ export default function MessageForm({
       )}
       
       {/* Input Area */}
-      <div className="flex items-end gap-2">
+      <div className="flex items-end gap-3 max-w-6xl mx-auto">
         {/* Attachment Buttons */}
-        <div className="flex gap-1">
+        <div className="flex items-center gap-0.5 mb-1.5 p-1 rounded-2xl bg-[#111114] border border-white/[0.04] shadow-sm">
           <button
             type="button"
             onClick={() => handleFileSelect('image')}
-            className="rounded-lg p-2 text-neutral-500 transition hover:bg-white/[0.05] hover:text-cyan-400"
+            className="rounded-xl p-2.5 text-neutral-400 transition-colors hover:bg-white/[0.04] hover:text-cyan-400"
             title="Upload image"
             disabled={disabled || isRecording}
           >
-            <ImageIcon className="h-5 w-5" />
+            <ImageIcon className="h-[18px] w-[18px]" />
           </button>
           <button
             type="button"
             onClick={() => handleFileSelect('file')}
-            className="rounded-lg p-2 text-neutral-500 transition hover:bg-white/[0.05] hover:text-cyan-400"
+            className="rounded-xl p-2.5 text-neutral-400 transition-colors hover:bg-white/[0.04] hover:text-cyan-400"
             title="Upload file"
             disabled={disabled || isRecording}
           >
-            <Paperclip className="h-5 w-5" />
+            <Paperclip className="h-[18px] w-[18px]" />
           </button>
           <button
             type="button"
             onClick={isRecording ? stopRecording : startRecording}
-            className={`p-2 rounded-lg transition ${
+            className={`p-2.5 rounded-xl transition-colors ${
               isRecording 
                 ? 'text-red-500 bg-red-500/10 hover:bg-red-500/20' 
-                : 'text-neutral-500 hover:bg-white/[0.05] hover:text-cyan-400'
+                : 'text-neutral-400 hover:bg-white/[0.04] hover:text-cyan-400'
             }`}
             title={isRecording ? 'Stop recording' : 'Record voice message'}
             disabled={disabled}
           >
-            {isRecording ? <StopCircle className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+            {isRecording ? <StopCircle className="h-[18px] w-[18px]" /> : <Mic className="h-[18px] w-[18px]" />}
           </button>
           <div className="relative">
             <button
               type="button"
               onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-              className="rounded-lg p-2 text-neutral-500 transition hover:bg-white/[0.05] hover:text-cyan-400"
+              className="rounded-xl p-2.5 text-neutral-400 transition-colors hover:bg-white/[0.04] hover:text-cyan-400"
               title="Add emoji"
               disabled={disabled || isRecording}
             >
-              <Smile className="h-5 w-5" />
+              <Smile className="h-[18px] w-[18px]" />
             </button>
             
             {/* Emoji Picker */}
             {showEmojiPicker && (
-              <div className="absolute bottom-full left-0 z-50 mb-2 rounded-lg border border-white/[0.08] bg-[#111114] p-2 shadow-xl">
+              <div className="absolute bottom-full left-0 z-50 mb-4 rounded-xl border border-white/[0.06] bg-[#111114]/95 backdrop-blur shadow-2xl p-2">
                 <div className="grid grid-cols-6 gap-1">
                   {emojis.map((emoji) => (
                     <button
                       key={emoji}
                       onClick={() => addEmoji(emoji)}
-                      className="w-8 h-8 text-xl hover:bg-white/10 rounded-lg transition"
+                      className="w-9 h-9 text-xl hover:bg-white/10 rounded-lg transition-colors flex items-center justify-center"
                     >
                       {emoji}
                     </button>
@@ -387,23 +390,23 @@ export default function MessageForm({
           placeholder={isRecording ? "Recording voice message..." : "Type a message..."}
           disabled={disabled || isRecording}
           rows={1}
-          className="max-h-32 flex-1 resize-none rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-2 text-white placeholder:text-neutral-600 focus:border-cyan-500/50 focus:outline-none"
+          className="max-h-32 flex-1 resize-none rounded-2xl border border-white/[0.06] bg-white/[0.03] px-5 py-3.5 text-[15px] text-white placeholder:text-neutral-500 focus:border-cyan-500/40 focus:outline-none transition-colors shadow-inner leading-relaxed"
         />
         
         {/* Send Button */}
         <button
           onClick={handleSend}
           disabled={(!message.trim() && !selectedFile) || disabled || isRecording || uploading}
-          className={`p-2 rounded-xl transition ${
+          className={`mb-1.5 p-3.5 rounded-2xl transition-all duration-200 shadow-sm outline-none flex items-center justify-center ${
             (message.trim() || selectedFile) && !disabled && !isRecording && !uploading
-              ? 'bg-cyan-500 text-[#050506] hover:bg-cyan-400'
+              ? 'bg-cyan-600 text-[#050506] hover:bg-cyan-500 hover:shadow-cyan-500/10 hover:-translate-y-0.5 active:translate-y-0 active:scale-95'
               : 'cursor-not-allowed bg-white/[0.04] text-neutral-600'
           }`}
         >
           {uploading ? (
             <Loader2 className="h-5 w-5 animate-spin" />
           ) : (
-            <Send className="h-5 w-5" />
+            <Send className="h-5 w-5 ml-[-2px] mt-[1px]" />
           )}
         </button>
       </div>
@@ -425,7 +428,7 @@ export default function MessageForm({
       
       {/* Typing indicator hint */}
       {isTyping && !isRecording && (
-        <div className="text-xs text-gray-500 mt-2 ml-2">
+        <div className="mt-2 ml-2 text-xs font-medium text-cyan-500/80">
           Typing...
         </div>
       )}

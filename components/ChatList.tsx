@@ -22,43 +22,66 @@ export default function ChatList({ chats, activeChat, onSelectChat }: ChatListPr
   };
 
   return (
-    <div className="flex w-80 flex-col border-r border-white/[0.08] bg-[#0a0a0c]">
-      <div className="border-b border-white/[0.08] p-4">
+    <div className="flex w-80 flex-col border-r border-white/[0.04] bg-[#050506]">
+      <div className="p-5 z-10">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
+          <Search className="absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-neutral-500" />
           <input
             type="text"
             placeholder="Search chats..."
-            className="w-full rounded-lg border border-white/[0.08] bg-white/[0.03] py-2 pl-9 pr-4 text-white placeholder:text-neutral-600 focus:border-cyan-500/40 focus:outline-none"
+            className="w-full rounded-2xl border border-white/[0.06] bg-white/[0.02] py-2.5 pl-10 pr-4 text-[14px] text-white placeholder:text-neutral-500 focus:border-cyan-500/30 focus:bg-white/[0.04] focus:outline-none transition-all shadow-inner"
           />
         </div>
       </div>
       
-      <div className="flex-1 overflow-y-auto">
-        {chats.map((chat) => (
-          <button
-            key={chat._id}
-            onClick={() => onSelectChat(chat)}
-            className={`flex w-full items-center gap-3 p-4 text-left transition hover:bg-white/[0.04] ${
-              activeChat?._id === chat._id ? 'border-l-2 border-cyan-500 bg-white/[0.04]' : 'border-l-2 border-transparent'
-            }`}
-          >
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-neutral-800 text-sm font-semibold text-cyan-300 ring-1 ring-white/[0.06]">
-              {getInitial(chat)}
-            </div>
-            <div className="min-w-0 flex-1 text-left">
-              <p className="font-medium text-white">{getChatName(chat)}</p>
-              <p className="truncate text-sm text-neutral-500">
-                {chat.lastMessage?.content || 'No messages yet'}
-              </p>
-            </div>
-            {chat.unreadCount && chat.unreadCount > 0 && (
-              <div className="flex h-5 min-w-5 items-center justify-center rounded-full bg-cyan-600 px-1">
-                <span className="text-[11px] font-medium text-[#050506]">{chat.unreadCount}</span>
+      <div className="flex-1 overflow-y-auto px-3 pb-4 flex flex-col gap-1">
+        {(!chats || chats.length === 0) && (
+          <div className="p-5 mt-2 mx-2 text-center text-[13px] text-neutral-500 border border-dashed border-white/[0.08] rounded-2xl bg-white/[0.01]">
+            You haven't joined any chats yet. <br/><span className="mt-1 block text-cyan-500/80">Go to Rooms and click Join!</span>
+          </div>
+        )}
+        
+        {chats && chats.length > 0 && chats.map((chat) => {
+          const isActive = activeChat?._id === chat._id;
+          return (
+            <button
+              key={chat._id}
+              onClick={() => onSelectChat(chat)}
+              className={`flex w-full items-center gap-3 p-3 text-left transition-all duration-200 rounded-2xl group ${
+                isActive 
+                  ? 'bg-cyan-500/10 shadow-sm shadow-cyan-500/5' 
+                  : 'hover:bg-white/[0.04]'
+              }`}
+            >
+              <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[15px] font-bold transition-colors ${
+                isActive ? 'bg-cyan-600/20 text-cyan-400' : 'bg-[#111114] text-neutral-300 border border-white/[0.06] group-hover:border-white/[0.1] group-hover:bg-white/[0.06]'
+              }`}>
+                {getInitial(chat)}
               </div>
-            )}
-          </button>
-        ))}
+              
+              <div className="min-w-0 flex-1 text-left flex flex-col justify-center">
+                <div className="flex items-center justify-between gap-2">
+                  <p className={`font-medium truncate text-[14px] ${isActive ? 'text-white' : 'text-neutral-200 group-hover:text-white transition-colors'}`}>
+                    {getChatName(chat)}
+                  </p>
+                  <span className="text-[10px] text-neutral-500 shrink-0 font-medium">12:30</span>
+                </div>
+                
+                <div className="flex items-center justify-between gap-3 mt-0.5">
+                  <p className={`truncate text-[13px] leading-tight ${isActive ? 'text-cyan-100/70' : 'text-neutral-500'}`}>
+                    {chat.lastMessage?.content || 'Started a conversation'}
+                  </p>
+                  
+                  {chat.unreadCount && chat.unreadCount > 0 && (
+                    <div className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-cyan-500 px-1 shrink-0">
+                      <span className="text-[10px] font-bold text-[#050506] leading-none">{chat.unreadCount}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -25,8 +25,10 @@ export default function ChatPage() {
   const loadChats = useCallback(async () => {
     try {
       const response = await getChats();
-      setChats(response.data.chats);
-    } catch (error) {
+      console.log('CHATS API RESPONSE:', response.data);
+      const loadedChats = Array.isArray(response.data) ? response.data : response.data.chats || [];
+      setChats(loadedChats);
+    } catch (error: any) {
       console.error('Failed to load chats:', error);
     }
   }, []);

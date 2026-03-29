@@ -23,6 +23,8 @@ export const register = (data: { username: string; email: string; password: stri
 export const login = (data: { email: string; password: string }) =>
   api.post('/auth/login', data);
 export const getMe = () => api.get('/auth/me');
+export const getUserById = (id: string) => api.get(`/users/${id}`);
+export const getUserProfileRooms = (id: string) => api.get(`/chats/user/${id}/rooms`);
 export const getUsers = () => api.get('/users');
 export const searchUsers = (q: string) => api.get(`/users/search?q=${q}`);
 export const updateStatus = (status: string) => api.patch('/users/status', { status });
@@ -33,7 +35,7 @@ export const getPublicRooms = (page = 1, search = '') =>
   api.get(`/chats/rooms/public?page=${page}&search=${search}`);
 export const getRoomDetails = (roomId: string) => api.get(`/chats/rooms/${roomId}`);
 export const createPrivateChat = (userId: string) => api.post('/chats/private', { userId });
-export const createGroupChat = (data: { name: string; participants: string[] }) =>
+export const createGroupChat = (data: { name: string; participants: string[]; description?: string; isPublic?: boolean }) =>
   api.post('/chats/group', data);
 export const joinRoom = (roomId: string) => api.post(`/chats/rooms/${roomId}/join`);
 export const leaveRoom = (roomId: string) => api.post(`/chats/rooms/${roomId}/leave`);
